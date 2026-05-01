@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>DKK ↔ EUR</title>
+  <meta name="theme-color" content="#C8102E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DKK↔EUR" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --red: #C8102E; --red-light: #e8132f; --cream: #FAF7F2; --ink: #1a1a1a; --muted: #888; --border: #e0dbd3; }
+    body { font-family: 'DM Mono', monospace; background: var(--cream); color: var(--ink); min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 20px; position: relative; overflow: hidden; }
+    body::before, body::after { content: ''; position: fixed; background: var(--red); opacity: 0.06; pointer-events: none; }
+    body::before { width: 100%; height: 3px; top: 50%; left: 0; transform: translateY(-50%); }
+    body::after  { width: 3px; height: 100%; left: 38%; top: 0; }
+    .card { background: white; border-radius: 20px; padding: 32px 28px; width: 100%; max-width: 360px; box-shadow: 0 2px 40px rgba(0,0,0,0.07); position: relative; z-index: 1; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+    .rate-badge { font-size: 10px; color: var(--muted); background: var(--cream); border-radius: 8px; padding: 4px 8px; line-height: 1.6; text-align: right; }
+    .rate-badge span { display: block; color: var(--red); font-weight: 500; }
+    .field { margin-bottom: 12px; }
+    .field-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .flag { font-size: 14px; }
+    .input-row { display: flex; align-items: center; background: var(--cream); border-radius: 12px; border: 1.5px solid var(--border); overflow: hidden; transition: border-color 0.2s; }
+    .input-row:focus-within { border-color: var(--red); }
+    .currency-tag { padding: 0 14px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; border-right: 1.5px solid var(--border); height: 52px; display: flex; align-items: center; }
+    input[type="number"] { flex: 1; border: none; background: transparent; padding: 0 16px; height: 52px; font-family: 'DM Mono', monospace; font-size: 20px; color: var(--ink); outline: none; width: 0; -moz-appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .swap-row { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+    .swap-line { flex: 1; height: 1px; background: var(--border); }
+    .swap-btn { background: var(--red); color: white; border: none; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: transform 0.3s, background 0.2s; flex-shrink: 0; }
+    .swap-btn:active { transform: rotate(180deg); background: var(--red-light); }
+    .quick-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 20px 0 10px; }
+    .quick-amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .quick-btn { background: var(--cream); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 4px; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: center; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+    .quick-btn:active, .quick-btn.active { background: var(--red); border-color: var(--red); color: white; }
+    .footer { text-align: center; font-size: 10px; color: #bbb; margin-top: 24px; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .loading { animation: pulse 1.2s infinite; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="title">DKK ↔ EUR</div>
+    <div class="rate-badge loading" id="rateBadge">Fetching rate…</div>
+  </div>
+  <div class="field">
+    <div class="field-label"><span class="flag">🇩🇰</span> Danish Krone</div>
+    <div class="input-row">
+      <div class="currency-tag">DKK</div>
+      <input type="number" id="dkk" inputmode="decimal" placeholder="0" />
+    </div>
+  </div>
+  <div class="swap-row">
+    <div class="swap-line"></div>
+    <button class="swap-btn" onclick="swapFields()">⇅</button>
+    <div class="swap-line"></div>
+  </div>
+  <div class="field">
+    <div class="field-label"><span class="flag">🇪🇺</span> Euro</div>
+    <div class="input-row">
+      <div class="currency-tag">EUR</div>
+      <input type="number" id="eur" inputmode="decimal" placeholder="0" />
+    </div>
+  </div>
+  <div class="quick-label">Quick DKK</div>
+  <div class="quick-amounts">
+    <button class="quick-btn" onclick="setDKK(50)">50</button>
+    <button class="quick-btn" onclick="setDKK(100)">100</button>
+    <button class="quick-btn" onclick="setDKK(500)">500</button>
+    <button class="quick-btn" onclick="setDKK(1000)">1K</button>
+    <button class="quick-btn" onclick="setDKK(200)">200</button>
+    <button class="quick-btn" onclick="setDKK(300)">300</button>
+    <button class="quick-btn" onclick="setDKK(2000)">2K</button>
+    <button class="quick-btn" onclick="setDKK(5000)">5K</button>
+  </div>
+</div>
+<div class="footer">Rate from frankfurter.app · Updates on load</div>
+<script>
+  let rate = null;
+  const dkkEl = document.getElementById('dkk');
+  const eurEl = document.getElementById('eur');
+  const badge = document.getElementById('rateBadge');
+  async function fetchRate() {
+    try {
+      const r = await fetch('https://api.frankfurter.app/latest?from=EUR&to=DKK');
+      const d = await r.json();
+      rate = d.rates.DKK;
+      badge.innerHTML = '1 EUR = <span>' + rate.toFixed(4) + ' DKK</span>';
+      badge.classList.remove('loading');
+    } catch(e) { rate = 7.461; badge.innerHTML = '~1 EUR ≈ <span>' + rate + ' DKK</span>'; badge.classList.remove('loading'); }
+  }
+  dkkEl.addEventListener('input', () => { if(rate) eurEl.value = (parseFloat(dkkEl.value)||0) / rate === 0 ? '' : ((parseFloat(dkkEl.value)||'')/rate).toFixed(2)||''; });
+  eurEl.addEventListener('input', () => { if(rate) dkkEl.value = (parseFloat(eurEl.value)||0) * rate === 0 ? '' : ((parseFloat(eurEl.value)||'')*rate).toFixed(2)||''; });
+  function setDKK(v){ dkkEl.value=v; dkkEl.dispatchEvent(new Event('input')); }
+  function swapFields(){ const d=dkkEl.value,e=eurEl.value; dkkEl.value=e; eurEl.value=d; }
+  fetchRate();
+</script>
+</body>
+</html>
